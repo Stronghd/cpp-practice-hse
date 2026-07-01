@@ -35,6 +35,8 @@ endfunction()
 
 add_if_exists(private)
 
+add_if_exists(multiplication)
+
 add_if_exists(bin-pow)
 add_if_exists(unique)
 add_if_exists(polish-notation)
