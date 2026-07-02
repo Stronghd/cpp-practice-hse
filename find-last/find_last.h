@@ -4,5 +4,12 @@
 
 template <class Iterator, class T>
 Iterator FindLast(Iterator first, Iterator last, const T& value) {
-    throw std::runtime_error{"Not implemented"};
+    Iterator f_last = last;
+    while (last != first) {
+        --last;
+        if (*last == value) {
+            return last;
+        }
+    }
+    return f_last;
 }
