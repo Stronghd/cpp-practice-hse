@@ -56,7 +56,7 @@ git config --local user.name "<логин с manytask>"
 git config --local user.email "<email с manytask>"
 
 # Настраиваем возможность получать обновления из публичного репозитория с задачами
-git remote add upstream git@gitlab.manytask.org:hse-se/cpp-practice/public-2025-fall.git
+git remote add upstream git@gitlab.manytask.org:hse-se/cpp-practice/public-2026-summer.git
 ```
 
 В течении всего курса публичный репозиторий будет обновляться, в нём будут появляться новый задачи,
