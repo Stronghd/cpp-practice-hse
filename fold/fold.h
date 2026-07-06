@@ -4,15 +4,15 @@
 #include <cstddef>
 
 struct Sum {
-    template <class num>
-    num operator()(num a, num b) {
+    template <class T>
+    T operator()(T a, T b) {
         return a + b;
     }
 };
 
 struct Prod {
-    template <class num>
-    num operator()(num a, num b) {
+    template <class T>
+    T operator()(T a, T b) {
         return a * b;
     }
 };
