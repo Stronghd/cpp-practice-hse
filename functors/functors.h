@@ -5,31 +5,31 @@
 template <class Functor>
 class ReverseUnaryFunctor {
 private:
-    Functor f;
+    Functor f_;
 
 public:
     ReverseUnaryFunctor(Functor fnc) {
-        f = fnc;
+        f_ = fnc;
     }
 
     template <class T>
     bool operator()(T a) {
-        return !f(a);
+        return !f_(a);
     }
 };
 
 template <class Functor>
 class ReverseBinaryFunctor {
 private:
-    Functor f;
+    Functor f_;
 
 public:
     ReverseBinaryFunctor(Functor fnc) {
-        f = fnc;
+        f_ = fnc;
     }
     template <class T>
     bool operator()(T a, T b) {
-        return f(b, a);
+        return f_(b, a);
     }
 };
 
@@ -41,9 +41,9 @@ auto MakeReverseBinaryFunctor(auto functor) {
     return ReverseBinaryFunctor{functor};
 }
 
-struct cmp {
+struct Cmp {
     size_t* cnt_ptr;
-    cmp(size_t* ptr) {
+    Cmp(size_t* ptr) {
         cnt_ptr = ptr;
     }
 
@@ -56,6 +56,6 @@ struct cmp {
 template <class Iterator>
 size_t ComparisonsCount(Iterator first, Iterator last) {
     size_t count = 0;
-    sort(first, last, cmp(&count));
+    sort(first, last, Cmp(&count));
     return count;
 }
