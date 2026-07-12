@@ -18,7 +18,7 @@ inline Image ReadJpg(const std::filesystem::path& path) {
     jpeg_create_decompress(&cinfo);
     jpeg_stdio_src(&cinfo, infile);
 
-    jpeg_read_header(&cinfo, true);
+    jpeg_read_header(&cinfo, TRUE);
     jpeg_start_decompress(&cinfo);
 
     auto row_stride = cinfo.output_width * cinfo.output_components;

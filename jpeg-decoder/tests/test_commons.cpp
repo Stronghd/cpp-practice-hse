@@ -1,6 +1,6 @@
 #include "png.h"
 #include "jpg.h"
-#include "util.h"
+#include "utils.h"
 #include "../decoder.h"
 
 #include <cmath>
