@@ -8,7 +8,7 @@
 
 #include <optional>
 #include <cmath>
-constexpr double epsilon = 1e-6;
+const double kEpsilon = std::numeric_limits<float>::epsilon();
 
 std::optional<Intersection> GetIntersection(const Ray& ray, const Sphere& sphere) {
     Vector l = ray.GetOrigin() - sphere.GetCenter();
@@ -29,9 +29,9 @@ std::optional<Intersection> GetIntersection(const Ray& ray, const Sphere& sphere
 
     double x = -1.0;
 
-    if (x1 > epsilon) {
+    if (x1 > kEpsilon) {
         x = x1;
-    } else if (x2 > epsilon) {
+    } else if (x2 > kEpsilon) {
         x = x2;
     } else {
         return std::nullopt;
@@ -59,7 +59,7 @@ std::optional<Intersection> GetIntersection(const Ray& ray, const Triangle& tria
 
     double det = DotProduct(edge1, ray_cross_e2);
 
-    if (std::fabs(det) < epsilon) {
+    if (std::fabs(det) < kEpsilon) {
         return std::nullopt;
     }
 
@@ -67,19 +67,19 @@ std::optional<Intersection> GetIntersection(const Ray& ray, const Triangle& tria
     Vector s = ray.GetOrigin() - triangle[0];
 
     double u = inv_det * DotProduct(s, ray_cross_e2);
-    if (u < -epsilon || u - 1.0 > epsilon) {
+    if (u < -kEpsilon || u - 1.0 > kEpsilon) {
         return std::nullopt;
     }
 
     Vector s_cross_e1 = CrossProduct(s, edge1);
     double v = inv_det * DotProduct(ray_dir, s_cross_e1);
-    if (v < -epsilon || u + v - 1.0 > epsilon) {
+    if (v < -kEpsilon || u + v - 1.0 > kEpsilon) {
         return std::nullopt;
     }
 
     double t = inv_det * DotProduct(edge2, s_cross_e1);
 
-    if (t > epsilon) {
+    if (t > kEpsilon) {
         Vector origin = ray.GetOrigin();
         Vector position(origin[0] + ray_dir[0] * t, origin[1] + ray_dir[1] * t,
                         origin[2] + ray_dir[2] * t);
