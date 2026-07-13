@@ -11,21 +11,21 @@
 constexpr double epsilon = 1e-6;
 
 std::optional<Intersection> GetIntersection(const Ray& ray, const Sphere& sphere) {
-    Vector L = ray.GetOrigin() - sphere.GetCenter();
+    Vector l = ray.GetOrigin() - sphere.GetCenter();
     Vector ray_dir = ray.GetDirection();
 
     double a = 1.0;
-    double b = 2.0 * DotProduct(ray_dir, L);
-    double c = DotProduct(L, L) - sphere.GetRadius() * sphere.GetRadius();
+    double b = 2.0 * DotProduct(ray_dir, l);
+    double c = DotProduct(l, l) - sphere.GetRadius() * sphere.GetRadius();
 
-    double D = b * b - 4.0 * a * c;
+    double d = b * b - 4.0 * a * c;
 
-    if (D < 0.0) {
+    if (d < 0.0) {
         return std::nullopt;
     }
 
-    double x1 = (-b - std::sqrt(D)) / (2.0 * a);
-    double x2 = (-b + std::sqrt(D)) / (2.0 * a);
+    double x1 = (-b - std::sqrt(d)) / (2.0 * a);
+    double x2 = (-b + std::sqrt(d)) / (2.0 * a);
 
     double x = -1.0;
 
