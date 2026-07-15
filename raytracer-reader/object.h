@@ -13,7 +13,7 @@ struct Object {
     bool normals_t = false;
 
     const Vector* GetNormal(size_t index) const {
-        if(normals_t) {
+        if (normals_t) {
             return &vertex_normals[index];
         }
         return nullptr;

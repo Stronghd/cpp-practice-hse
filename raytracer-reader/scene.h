@@ -35,7 +35,7 @@ private:
     std::unordered_map<std::string, Material> materials_;
 };
 
-inline std::pair<int, int> parser_v(const std::string& t, int v_size, int vn_size) {
+inline std::pair<int, int> ParserV(const std::string& t, int v_size, int vn_size) {
     int v_idx = -1;
     int vn_idx = -1;
 
@@ -167,7 +167,7 @@ inline Scene ReadScene(const std::filesystem::path& path) {
             std::string token;
 
             while (ss >> token) {
-                idxs.push_back(parser_v(token, space.size(), normals.size()));
+                idxs.push_back(ParserV(token, space.size(), normals.size()));
             }
             for (size_t i = 1; i + 1 < idxs.size(); ++i) {
                 Object obj{
@@ -185,6 +185,5 @@ inline Scene ReadScene(const std::filesystem::path& path) {
             }
         }
     }
-
     return result;
 }
