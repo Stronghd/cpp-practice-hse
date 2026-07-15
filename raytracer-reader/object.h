@@ -9,7 +9,15 @@ struct Object {
     const Material* material = nullptr;
     Triangle polygon;
 
-    const Vector* GetNormal(size_t index) const;
+    Vector vertex_normals[3];
+    bool normals_t = false;
+
+    const Vector* GetNormal(size_t index) const {
+        if(normals_t) {
+            return &vertex_normals[index];
+        }
+        return nullptr;
+    }
 };
 
 struct SphereObject {
