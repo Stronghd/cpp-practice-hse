@@ -74,9 +74,9 @@ inline std::unordered_map<std::string, Material> ReadMaterials(const std::filesy
         std::istringstream ss(line);
         std::string type;
 
-        if (!(ss >> type))
+        if (!(ss >> type)) {
             continue;
-
+        }
         if (type == "newmtl") {
             std::string name;
             ss >> name;
