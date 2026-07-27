@@ -85,7 +85,6 @@ inline std::optional<HitInfo> FindClosestHit(const Scene& scene, const Ray& ray)
     return HitInfo{*closest_hit, material};
 }
 
-// Обёртка для совместимости с raytracer-debug (режимы kDepth/kNormal).
 inline std::optional<Intersection> FindClosestIntersection(const Scene& scene, const Ray& ray) {
     auto hit = FindClosestHit(scene, ray);
     if (!hit) {
@@ -123,7 +122,7 @@ inline Vector TraceRay(const Scene& scene, const Ray& ray, int depth, bool insid
         Ray shadow_ray(position + Scale(normal, kEpsilon), light_dir);
         auto shadow_hit = FindClosestHit(scene, shadow_ray);
         if (shadow_hit && shadow_hit->intersection.GetDistance() < light_dist) {
-            continue;  // источник затенён другим объектом
+            continue;
         }
 
         double diff = std::max(0.0, DotProduct(light_dir, normal));
