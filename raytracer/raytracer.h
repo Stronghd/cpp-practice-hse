@@ -2,13 +2,64 @@
 
 #include "options/camera_options.h"
 #include "options/render_options.h"
+#include "scene.h"
+
+#include "geometry.h"
+#include "ray.h"
+#include "intersection.h"
 #include "image.h"
 
+#include <cmath>
 #include <filesystem>
+#include <limits>
+#include <vector>
+#include <algorithm>
+#include <optional>
+
+std::optional<Intersection> FindClosestIntersection(const Scene& scene, const Ray& ray) {
+    std::optional<Intersection> closest_hit = std::nullopt;
+    double mn_dst = std::numeric_limits<double>::infinity();
+
+    for (const Object& obj : scene.GetObjects()) {
+        std::optional<Intersection> hit = GetIntersection(ray, obj.polygon);
+        if (hit && hit->GetDistance() < mn_dst) {
+            mn_dst = hit->GetDistance();
+
+            Vector normal = hit->GetNormal();
+
+            if (obj.normals_t) {
+                Vector bary = GetBarycentricCoords(obj.polygon, hit->GetPosition());
+                Vector n0 = obj.vertex_normals[0];
+                Vector n1 = obj.vertex_normals[1];
+                Vector n2 = obj.vertex_normals[2];
+
+                normal = Vector(n0[0] * bary[0] + n1[0] * bary[1] + n2[0] * bary[2],
+                                n0[1] * bary[0] + n1[1] * bary[1] + n2[1] * bary[2],
+                                n0[2] * bary[0] + n1[2] * bary[1] + n2[2] * bary[2]);
+                normal.Normalize();
+            }
+
+            if (DotProduct(ray.GetDirection(), normal) > 0.0) {
+                normal = Vector(-normal[0], -normal[1], -normal[2]);
+            }
+
+            closest_hit = Intersection(hit->GetPosition(), normal, hit->GetDistance());
+        }
+    }
+
+    for (const SphereObject& sphere_obj : scene.GetSphereObjects()) {
+        std::optional<Intersection> hit = GetIntersection(ray, sphere_obj.sphere);
+        if (hit && hit->GetDistance() < mn_dst) {
+            mn_dst = hit->GetDistance();
+            closest_hit = hit;
+        }
+    }
+
+    return closest_hit;
+}
 
 Image Render(const std::filesystem::path& path, const CameraOptions& camera_opts,
              const RenderOptions& render_opts) {
-
     Scene scene = ReadScene(path.string());
     Image result(camera_opts.screen_width, camera_opts.screen_height);
 
@@ -16,7 +67,6 @@ Image Render(const std::filesystem::path& path, const CameraOptions& camera_opts
     forward.Normalize();
 
     Vector up(0.0, 1.0, 0.0);
-
     if (std::abs(forward[0]) < 1e-6 && std::abs(forward[2]) < 1e-6) {
         up = Vector(0.0, 0.0, (forward[1] > 0.0) ? 1.0 : -1.0);
     }
@@ -26,7 +76,8 @@ Image Render(const std::filesystem::path& path, const CameraOptions& camera_opts
     Vector true_up = CrossProduct(right, forward);
 
     double fov_radians = camera_opts.fov;
-    double aspect_ratio = static_cast<double>(camera_opts.screen_width) / camera_opts.screen_height;
+    double aspect_ratio =
+        static_cast<double>(camera_opts.screen_width) / camera_opts.screen_height;
     double viewport_height = 2.0 * std::tan(fov_radians / 2.0);
     double viewport_width = aspect_ratio * viewport_height;
 
@@ -34,9 +85,9 @@ Image Render(const std::filesystem::path& path, const CameraOptions& camera_opts
     if (render_opts.mode == RenderMode::kDepth) {
         depth_buffer.resize(camera_opts.screen_width * camera_opts.screen_height, -1.0);
     }
+
     for (int y = 0; y < camera_opts.screen_height; ++y) {
         for (int x = 0; x < camera_opts.screen_width; ++x) {
-
             double ndc_x =
                 (2.0 * (x + 0.5) / camera_opts.screen_width - 1.0) * viewport_width / 2.0;
             double ndc_y =
@@ -49,11 +100,11 @@ Image Render(const std::filesystem::path& path, const CameraOptions& camera_opts
             ray_dir.Normalize();
 
             Ray ray(camera_opts.look_from, ray_dir);
-            auto tmp = FindClosestIntersection(scene, ray);
+            auto hit = FindClosestIntersection(scene, ray);
 
             if (render_opts.mode == RenderMode::kNormal) {
-                if (tmp) {
-                    Vector normal = tmp->GetNormal();
+                if (hit) {
+                    Vector normal = hit->GetNormal();
 
                     int r = static_cast<int>((normal[0] * 0.5 + 0.5) * 255.0);
                     int g = static_cast<int>((normal[1] * 0.5 + 0.5) * 255.0);
@@ -68,8 +119,8 @@ Image Render(const std::filesystem::path& path, const CameraOptions& camera_opts
                     result.SetPixel(RGB{0, 0, 0}, y, x);
                 }
             } else if (render_opts.mode == RenderMode::kDepth) {
-                if (tmp) {
-                    depth_buffer[y * camera_opts.screen_width + x] = tmp->GetDistance();
+                if (hit) {
+                    depth_buffer[y * camera_opts.screen_width + x] = hit->GetDistance();
                 }
             }
         }
