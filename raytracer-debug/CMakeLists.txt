@@ -1,6 +1,8 @@
 function(add_target NAME FILE)
   add_catch(${NAME} ${FILE})
 
+  target_sources(${NAME} PRIVATE raytracer.h)
+
   target_include_directories(${NAME} PRIVATE ../raytracer-geom)
   target_include_directories(${NAME} PRIVATE ../raytracer-reader)
   target_include_directories(${NAME} PRIVATE ../raytracer)
