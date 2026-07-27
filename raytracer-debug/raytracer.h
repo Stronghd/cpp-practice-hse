@@ -11,6 +11,7 @@
 #include "intersection.h"
 #include "image.h"
 #include <cmath>
+#include <filesystem>
 #include <limits>
 #include <vector>
 #include <algorithm>
@@ -57,10 +58,10 @@ std::optional<Intersection> FindClosestIntersection(const Scene& scene, const Ra
     return closest_hit;
 }
 
-Image Render(const std::string& filename, const CameraOptions& camera_opts,
+Image Render(const std::filesystem::path& path, const CameraOptions& camera_opts,
              const RenderOptions& render_opts) {
 
-    Scene scene = ReadScene(filename);
+    Scene scene = ReadScene(path);
     Image result(camera_opts.screen_width, camera_opts.screen_height);
 
     Vector forward = camera_opts.look_to - camera_opts.look_from;
