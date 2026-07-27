@@ -2,9 +2,60 @@
 
 #include "options/camera_options.h"
 #include "options/render_options.h"
-#include "image.h"
+#include "scene.h"
 
+#include "raytracer.h"
+#include "geometry.h"
+#include "ray.h"
+#include "intersection.h"
+#include "image.h"
+#include <cmath>
 #include <filesystem>
+#include <limits>
+#include <vector>
+#include <algorithm>
+
+std::optional<Intersection> FindClosestIntersection(const Scene& scene, const Ray& ray) {
+    std::optional<Intersection> closest_hit = std::nullopt;
+    double mn_dst = std::numeric_limits<double>::infinity();
+
+    for (const Object& obj : scene.GetObjects()) {
+        std::optional<Intersection> hit = GetIntersection(ray, obj.polygon);
+        if (hit && hit->GetDistance() < mn_dst) {
+            mn_dst = hit->GetDistance();
+
+            Vector normal = hit->GetNormal();
+
+            if (obj.normals_t) {
+                Vector bary = GetBarycentricCoords(obj.polygon, hit->GetPosition());
+                Vector n0 = obj.vertex_normals[0];
+                Vector n1 = obj.vertex_normals[1];
+                Vector n2 = obj.vertex_normals[2];
+
+                normal = Vector(n0[0] * bary[0] + n1[0] * bary[1] + n2[0] * bary[2],
+                                n0[1] * bary[0] + n1[1] * bary[1] + n2[1] * bary[2],
+                                n0[2] * bary[0] + n1[2] * bary[1] + n2[2] * bary[2]);
+                normal.Normalize();
+
+                if (DotProduct(ray.GetDirection(), normal) > 0.0) {
+                    normal = Vector(-normal[0], -normal[1], -normal[2]);
+                }
+            }
+
+            closest_hit = Intersection(hit->GetPosition(), normal, hit->GetDistance());
+        }
+    }
+
+    for (const SphereObject& sphere_obj : scene.GetSphereObjects()) {
+        std::optional<Intersection> hit = GetIntersection(ray, sphere_obj.sphere);
+        if (hit && hit->GetDistance() < mn_dst) {
+            mn_dst = hit->GetDistance();
+            closest_hit = hit;
+        }
+    }
+
+    return closest_hit;
+}
 
 Image Render(const std::filesystem::path& path, const CameraOptions& camera_opts,
              const RenderOptions& render_opts) {
