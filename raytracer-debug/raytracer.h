@@ -3,7 +3,6 @@
 #include "options/camera_options.h"
 #include "options/render_options.h"
 #include "scene.h"
-#include <string>
 
 #include "raytracer.h"
 #include "geometry.h"
@@ -61,7 +60,7 @@ std::optional<Intersection> FindClosestIntersection(const Scene& scene, const Ra
 Image Render(const std::filesystem::path& path, const CameraOptions& camera_opts,
              const RenderOptions& render_opts) {
 
-    Scene scene = ReadScene(path);
+    Scene scene = ReadScene(path.string());
     Image result(camera_opts.screen_width, camera_opts.screen_height);
 
     Vector forward = camera_opts.look_to - camera_opts.look_from;
