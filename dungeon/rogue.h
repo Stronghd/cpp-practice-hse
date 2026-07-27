@@ -52,14 +52,14 @@ const Room* FindFinalRoom(const Room* starting_room) {
 
         std::vector<std::pair<const Room*, Door*>> s_blck;
         for (auto& [room, door] : blck) {
-            bool opened = false;
+            bool is_op = false;
             for (const std::string& key : keys) {
                 if (door->TryOpen(key)) {
-                    opened = true;
+                    is_op = true;
                     break;
                 }
             }
-            if (opened) {
+            if (is_op) {
                 const Room* next = door->GoThrough();
                 if (is_visited.insert(next).second) {
                     procc.push(next);
